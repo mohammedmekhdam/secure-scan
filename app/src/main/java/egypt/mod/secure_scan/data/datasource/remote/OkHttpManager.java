@@ -1,4 +1,4 @@
-package egypt.mod.secure_scan.data.datasource.remote.services;
+package egypt.mod.secure_scan.data.datasource.remote;
 
 
 import android.content.Context;

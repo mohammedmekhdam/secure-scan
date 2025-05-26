@@ -1,4 +1,4 @@
-package egypt.mod.secure_scan.data.datasource.local.db;
+package egypt.mod.secure_scan.data.datasource.local;
 
 
 import androidx.room.Database;
