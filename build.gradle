@@ -1,0 +1,67 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://download.01.org/crosswalk/releases/crosswalk/android/maven2' }
+//        maven { url '/var/jenkins_home/workspace/mms_client_pipeline/repos'}
+        maven {url 'C:\\Users\\RND\\Desktop\\Tawasol 2024\\mms_client\\repos'}
+        jcenter()
+        flatDir {
+            dirs 'libs'
+        }
+
+    }
+    dependencies {
+        //classpath 'com.android.tools.build:gradle:2.3.3'
+
+        classpath 'com.google.dagger:hilt-android-gradle-plugin:2.38.1'
+        classpath 'com.android.tools.build:gradle:7.3.0'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.0'
+        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.5.0"
+        classpath 'com.google.dagger:hilt-android-gradle-plugin:2.38.1'
+        classpath "io.sentry:sentry-android-gradle-plugin:4.3.0"
+        //classpath 'com.android.tools.build:gradle:2.1.2'
+        classpath 'io.michaelrocks:paranoid-gradle-plugin:0.3.7'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+    ext{
+        nav_version = "2.5.0"
+        gson = 'com.google.code.gson:gson:2.8.6'
+        json_annotation = 'com.fasterxml.jackson.core:jackson-annotations:2.15.1'
+        room_version = "2.5.0"
+        smack_version = "4.4.7"
+        myLog = "tapp.platform:mylog:4.1.658.201909021543@aar"
+        androidutils = "tapp.platform:androidutils:4.2.720.202103161357@aar"
+    }
+}
+
+
+configurations.all {
+    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+        def requested = details.requested
+        if (requested.group == "com.android.support") {
+            if (!requested.name.startsWith("multidex")) {
+                details.useVersion "26.+"
+            }
+        }
+    }
+
+    resolutionStrategy {
+        eachPlugin {
+            if( requested.id.id == 'dagger.hilt.android.plugin') {
+                useModule("com.google.dagger:hilt-android-gradle-plugin:2.39.1")
+            }
+        }
+    }
+
+    resolutionStrategy {
+        // Override the default version of ProGuard with the most recent one.
+        dependencySubstitution {
+            substitute module('net.sf.proguard:proguard-gradle') with module('com.guardsquare:proguard-gradle:7.3.0')
+        }
+    }
+}
