@@ -3,6 +3,7 @@ package egypt.mod.secure_scan.data.datasource.local.db.entity;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -16,7 +17,20 @@ public class LocationAction implements Serializable {
     private long locationId;
 
     @ColumnInfo(name = "action_id")
-    private String actionId;
+    private long actionId;
+
+    public LocationAction(long locationId, long actionId) {
+        this.locationId = locationId;
+        this.actionId = actionId;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 
     public long getLocationId() {
         return locationId;
@@ -26,11 +40,11 @@ public class LocationAction implements Serializable {
         this.locationId = locationId;
     }
 
-    public String getActionId() {
+    public long getActionId() {
         return actionId;
     }
 
-    public void setActionId(String actionId) {
+    public void setActionId(long actionId) {
         this.actionId = actionId;
     }
 

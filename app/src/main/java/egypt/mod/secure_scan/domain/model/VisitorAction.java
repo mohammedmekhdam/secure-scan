@@ -6,6 +6,13 @@ public class VisitorAction {
     Long locationId;
     Long actionId;
 
+    public VisitorAction(Long userId, Long visitorId, Long locationId, Long actionId) {
+        this.userId = userId;
+        this.visitorId = visitorId;
+        this.locationId = locationId;
+        this.actionId = actionId;
+    }
+
     public Long getUserId() {
         return userId;
     }

@@ -2,12 +2,14 @@ package egypt.mod.secure_scan.data.datasource.local.db.entity;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 import java.util.Objects;
 
-@Entity(tableName = "action")
+@Entity(tableName = "action",
+        indices = {@Index(value = "action_id", unique = true)})
 public class Action implements Serializable {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
@@ -18,6 +20,21 @@ public class Action implements Serializable {
 
     @ColumnInfo(name = "name")
     private String name;
+
+
+    public Action(long actionId, String name) {
+        this.actionId = actionId;
+        this.name = name;
+    }
+
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 
     public long getActionId() {
         return actionId;

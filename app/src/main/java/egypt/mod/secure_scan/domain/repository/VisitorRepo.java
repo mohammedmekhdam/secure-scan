@@ -1,11 +1,12 @@
 package egypt.mod.secure_scan.domain.repository;
 
-import android.database.Observable;
-
+import egypt.mod.secure_scan.domain.model.UpdateVisitorDataResponse;
 import egypt.mod.secure_scan.domain.model.Visitor;
 import egypt.mod.secure_scan.domain.model.VisitorAction;
+import io.reactivex.Single;
 
 public interface VisitorRepo {
-    Observable<Visitor> fetchVisitorData(long visitorId);
-    Observable<String> updateVisitorData(VisitorAction action);
+    Single<Visitor> fetchVisitorData(String visitorId);
+
+    Single<UpdateVisitorDataResponse> updateVisitorData(VisitorAction action);
 }

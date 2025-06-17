@@ -1,47 +1,87 @@
 package egypt.mod.secure_scan.data.datasource.remote;
 
-
 import android.content.Context;
 
 import java.security.KeyManagementException;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManagerFactory;
+import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-
 import okhttp3.OkHttpClient;
+import okhttp3.logging.HttpLoggingInterceptor;
 
 public class OkHttpManager {
-
     private static final int SOCKET_TIMEOUT = 30000;
-
-    private OkHttpClient mOkhttpClient = null;
-
+    private static OkHttpClient mHttpClient = null;
+    private static OkHttpClient mHttpsClient = null;
     public static boolean bIsHttps = true;
 
-    public OkHttpClient getInstance(Context context) {
-        if (mOkhttpClient == null) {
-            mOkhttpClient = createInstance(context);
+    public OkHttpClient getHttpInstance(Context context) {
+        if (mHttpClient == null) {
+            synchronized (OkHttpManager.class) {
+                if (mHttpClient == null) {
+                    mHttpClient = createHttpInstance(context);
+                }
+            }
         }
-        return mOkhttpClient;
+        return mHttpClient;
     }
 
+    public OkHttpClient getHttpsInstance(Context context) {
+        if (mHttpsClient == null) {
+            synchronized (OkHttpManager.class) {
+                if (mHttpsClient == null) {
+                    mHttpsClient = createHttpsInstance(context);
+                }
+            }
+        }
+        return mHttpsClient;
+    }
 
+    private OkHttpClient createHttpInstance(Context context) {
+        try {
+            OkHttpClient.Builder okHttpBuilder = new OkHttpClient.Builder();
+            okHttpBuilder.connectTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .readTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .writeTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS);
 
+            // Add logging for debugging HTTP requests
+            okHttpBuilder.addInterceptor(new HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY));
 
-    private OkHttpClient createInstance(Context context) {
+            return okHttpBuilder.build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new OkHttpClient.Builder()
+                    .connectTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .readTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .writeTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .build(); // Fallback to basic client
+        }
+    }
+
+    private OkHttpClient createHttpsInstance(Context context) {
         synchronized (OkHttpManager.class) {
             try {
                 // Use default SSLContext with system trust store
+                TrustManager[] trustAllCerts = new TrustManager[]{
+                        new X509TrustManager() {
+                            public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) {
+                            }
+
+                            public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) {
+                            }
+
+                            public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                                return new java.security.cert.X509Certificate[]{};
+                            }
+                        }
+                };
+
                 SSLContext sslContext = SSLContext.getInstance("TLS");
-                TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-                trustManagerFactory.init((KeyStore) null); // Use system trust store
-                sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
+                sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
 
                 // Build OkHttpClient
                 OkHttpClient.Builder okHttpBuilder = new OkHttpClient.Builder();
@@ -50,19 +90,15 @@ public class OkHttpManager {
                         .writeTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS);
 
                 if (bIsHttps) {
-                    okHttpBuilder.sslSocketFactory(sslContext.getSocketFactory(), (X509TrustManager) trustManagerFactory.getTrustManagers()[0]);
+                    okHttpBuilder.sslSocketFactory(sslContext.getSocketFactory(), (X509TrustManager) trustAllCerts[0]);
+                    okHttpBuilder.hostnameVerifier((hostname, session) -> true);// Disable hostname
                 }
 
                 return okHttpBuilder.build();
 
             } catch (NoSuchAlgorithmException | KeyManagementException e) {
                 return null;
-            } catch (KeyStoreException e) {
-                e.printStackTrace();
-                return null;
             }
         }
     }
-
 }
-

@@ -2,7 +2,6 @@ package egypt.mod.secure_scan.data.datasource.local.db.entity;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
@@ -22,6 +21,19 @@ public class Operator implements Serializable {
 
     @ColumnInfo(name = "password")
     private String password;
+
+    public Operator(String name, String password) {
+        this.name = name;
+        this.password = password;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 
     public long getUserId() {
         return userId;

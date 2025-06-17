@@ -1,8 +1,9 @@
 package egypt.mod.secure_scan.domain.datasource;
 
-import egypt.mod.secure_scan.domain.model.Operator;
-import io.reactivex.Single;
+import egypt.mod.secure_scan.data.datasource.local.db.entity.Operator;
+import io.reactivex.Completable;
 
 public interface OperatorDataSource {
-    Single<Long> login(Operator operator);
+
+    Completable insertOperator(Operator operator);
 }
