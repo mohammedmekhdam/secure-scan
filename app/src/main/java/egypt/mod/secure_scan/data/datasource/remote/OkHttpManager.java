@@ -89,6 +89,10 @@ public class OkHttpManager {
                         .readTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS)
                         .writeTimeout(SOCKET_TIMEOUT, TimeUnit.MILLISECONDS);
 
+                HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+                logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+                okHttpBuilder.addInterceptor(logging);
+
                 if (bIsHttps) {
                     okHttpBuilder.sslSocketFactory(sslContext.getSocketFactory(), (X509TrustManager) trustAllCerts[0]);
                     okHttpBuilder.hostnameVerifier((hostname, session) -> true);// Disable hostname

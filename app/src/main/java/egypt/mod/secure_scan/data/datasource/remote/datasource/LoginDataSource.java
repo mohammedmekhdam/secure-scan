@@ -6,6 +6,6 @@ import io.reactivex.Single;
 
 public interface LoginDataSource {
 
-    Single<LoginResponse> login(LoginRequest request);
+    Single<LoginResponse> login(String username, String password);
 
 }

@@ -7,6 +7,6 @@ import retrofit2.http.Body;
 import retrofit2.http.POST;
 
 public interface UpdateService {
-    @POST("/ords/visitor_tracking/integration/Scan")
+    @POST("/ords/visitor_tracking/integration/Update")
     Single<UpdateVisitorDataResponse> updateVisitorData(@Body UpdateVisitorDataRequest requestBody);
 }

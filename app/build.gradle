@@ -8,13 +8,21 @@ apply plugin: 'androidx.navigation.safeargs'
 
 android {
     namespace 'egypt.mod.secure_scan'
-    compileSdk 34
+    signingConfigs {
+        debug{
+            storeFile file(rootProject.projectDir.absolutePath + '/rndnew.jks')
+            storePassword 'RnD@2020'
+            keyAlias 'rnd'
+            keyPassword 'RnD@2020'
+        }
+    }
 
     defaultConfig {
         applicationId "egypt.mod.secure_scan"
         minSdk 26
         targetSdk 34
         versionCode 1
+        compileSdk 34
         versionName "1.0"
 
         javaCompileOptions {
@@ -27,9 +35,15 @@ android {
     }
 
     buildTypes {
-        release {
+        debug{
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+        }
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            shrinkResources true
         }
     }
     compileOptions {

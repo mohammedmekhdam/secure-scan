@@ -6,7 +6,7 @@ public class LocationActionItem {
     long id;
     String name;
     boolean isDefault;
-    List<Long> actions;
+    List<Long> ACTIONS;
     //todo other needed features depend on the business
 
 
@@ -34,11 +34,11 @@ public class LocationActionItem {
         isDefault = aDefault;
     }
 
-    public List<Long> getActions() {
-        return actions;
+    public List<Long> getACTIONS() {
+        return ACTIONS;
     }
 
-    public void setActions(List<Long> actionItems) {
-        this.actions = actionItems;
+    public void setACTIONS(List<Long> actionItems) {
+        this.ACTIONS = actionItems;
     }
 }

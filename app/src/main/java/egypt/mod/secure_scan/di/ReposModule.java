@@ -17,6 +17,7 @@ import egypt.mod.secure_scan.domain.datasource.OperatorDataSource;
 import egypt.mod.secure_scan.domain.repository.LocationRepo;
 import egypt.mod.secure_scan.domain.repository.OperatorRepo;
 import egypt.mod.secure_scan.domain.repository.VisitorRepo;
+import egypt.mod.secure_scan.utils.HashUtils;
 import egypt.mod.secure_scan.utils.SharedPreferencesUtil;
 
 @InstallIn(SingletonComponent.class)
@@ -28,8 +29,10 @@ public class ReposModule {
     public OperatorRepo provideOperatorRepo(OperatorDataSource operatorDataSource,
                                             LocationDataSource locationDataSource,
                                             LoginDataSource loginDataSource,
-                                            SharedPreferencesUtil sharedPrefs) {
-        return new OperatorRepoImpl(operatorDataSource, locationDataSource, loginDataSource, sharedPrefs);
+                                            SharedPreferencesUtil sharedPrefs,
+                                            HashUtils hashUtils) {
+        return new OperatorRepoImpl(operatorDataSource, locationDataSource, loginDataSource,
+                sharedPrefs, hashUtils);
     }
 
     @Provides

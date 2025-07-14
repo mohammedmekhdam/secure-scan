@@ -16,7 +16,7 @@ public class LoginResponse {
     @Expose
     private long userId;
 
-    @SerializedName("locations")
+    @SerializedName("location_list")
     @Expose
     private List<LocationActionItem> locationsActionsList;
 
@@ -24,7 +24,7 @@ public class LoginResponse {
     @Expose
     private Map<Long, String> actionsMap;
 
-    @SerializedName("retMsg")
+    @SerializedName("message")
     @Expose
     private String retMsg;
 

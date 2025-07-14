@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">ScanSecure</string>
+    <string name="scan_error">Scan error occurred. Please try again.</string>
+    <string name="scan_qr_prompt">Place the QR code inside the frame to scan.</string>
+    <string name="permission_denied">Camera permission denied.</string>
+    <string name="invalid_qr_code">Invalid QR code.</string>
+    <string name="save_location_prompt">Please save your location first.</string>
+    <string name="visitor_verified">Visitor verified successfully.</string>
 </resources>

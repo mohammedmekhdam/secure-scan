@@ -1,7 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/spinner_text"
     android:layout_width="match_parent"
-    android:layout_height="50dp"
-    android:gravity="center_vertical"
-    android:textColor="@color/black"
-    android:textSize="16sp" />
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:padding="8dp"
+    android:textSize="16sp"
+    android:maxLines="2"
+    android:ellipsize="end"
+    android:textColor="@color/spinner_text_color"
+    android:lineSpacingExtra="4dp"
+    android:textAlignment="viewStart"
+    android:layoutDirection="rtl"
+    android:textDirection="rtl" />

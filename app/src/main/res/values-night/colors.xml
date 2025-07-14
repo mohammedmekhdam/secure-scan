@@ -12,4 +12,5 @@
     <color name="red">#B00020</color>
     <color name="green">#25D366</color>
     <color name="d_white">#DDDDDD</color>
+    <color name="grey_600">#757575</color>
 </resources>

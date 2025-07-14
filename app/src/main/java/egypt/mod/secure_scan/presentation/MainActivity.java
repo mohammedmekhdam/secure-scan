@@ -36,7 +36,6 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void initViews() {
-
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.setStatusBarColor(getColor(R.color.cyan));
@@ -74,7 +73,6 @@ public class MainActivity extends AppCompatActivity {
                     startActivity(goHomeIntent);
                 }
                 break;
-
             case R.id.FProfile:
                 super.getOnBackPressedDispatcher().onBackPressed();
                 break;

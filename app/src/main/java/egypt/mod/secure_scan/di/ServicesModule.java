@@ -2,6 +2,9 @@ package egypt.mod.secure_scan.di;
 
 import android.content.Context;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 import javax.inject.Named;
 import javax.inject.Singleton;
 
@@ -17,7 +20,6 @@ import egypt.mod.secure_scan.data.datasource.remote.services.UpdateService;
 import egypt.mod.secure_scan.data.datasource.remote.utils.FetchVisitorDataRetrofit;
 import egypt.mod.secure_scan.data.datasource.remote.utils.LoginRetrofit;
 import egypt.mod.secure_scan.data.datasource.remote.utils.UpdateRetrofit;
-import egypt.mod.secure_scan.utils.Config;
 import okhttp3.OkHttpClient;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
@@ -45,10 +47,13 @@ public class ServicesModule {
     @LoginRetrofit
     @Provides
     @Singleton
-    public Retrofit provideLoginRetrofit(@Named("httpClient") OkHttpClient okHttpClient) {
-        return new Retrofit.Builder().baseUrl("http://" + Config.SERVER_URL + ":"
-                        + Config.APIS_PORT)
-                .client(okHttpClient).addConverterFactory(GsonConverterFactory.create())
+    public Retrofit provideLoginRetrofit(@Named("httpsClient") OkHttpClient okHttpClient) {
+        Gson gson = new GsonBuilder()
+                .setLenient()
+                .create();
+
+        return new Retrofit.Builder().baseUrl("https://10.50.8.86:30380")
+                .client(okHttpClient).addConverterFactory(GsonConverterFactory.create(gson))
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.create()).build();
     }
 

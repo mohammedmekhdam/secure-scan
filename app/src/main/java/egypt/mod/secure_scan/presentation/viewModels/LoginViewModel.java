@@ -24,18 +24,26 @@ public class LoginViewModel extends ViewModel {
     private final OperatorRepo operatorRepo;
     private final CompositeDisposable disposables = new CompositeDisposable();
     private final MutableLiveData<LoginState> _loginState = new MutableLiveData<>();
+    public LiveData<LoginState> loginState = _loginState;
 
     @Inject
     public LoginViewModel(OperatorRepo operatorRepo) {
         this.operatorRepo = operatorRepo;
     }
 
-    public LiveData<LoginState> getLoginState() {
-        return _loginState;
-    }
+    /**
+     * Initiates the login process with the provided username and password.
+     *
+     * @param username The username for login.
+     * @param password The password for login.
+     */
 
     @SuppressLint("CheckResult")
     public void login(String username, String password) {
+        if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            _loginState.postValue(new LoginErrorState("Username and password must not be empty"));
+            return;
+        }
         _loginState.postValue(new LoginLoadingState());
         disposables.add(
                 operatorRepo

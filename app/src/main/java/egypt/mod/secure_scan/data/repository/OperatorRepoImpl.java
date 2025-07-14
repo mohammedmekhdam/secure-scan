@@ -11,9 +11,9 @@ import egypt.mod.secure_scan.data.datasource.remote.utils.EntityMapper;
 import egypt.mod.secure_scan.domain.datasource.LocationDataSource;
 import egypt.mod.secure_scan.domain.datasource.OperatorDataSource;
 import egypt.mod.secure_scan.domain.model.LocationActionItem;
-import egypt.mod.secure_scan.domain.model.LoginRequest;
 import egypt.mod.secure_scan.domain.model.LoginResponse;
 import egypt.mod.secure_scan.domain.repository.OperatorRepo;
+import egypt.mod.secure_scan.utils.HashUtils;
 import egypt.mod.secure_scan.utils.SharedPreferencesUtil;
 import io.reactivex.Completable;
 import io.reactivex.Single;
@@ -24,24 +24,30 @@ public class OperatorRepoImpl implements OperatorRepo {
     private final LocationDataSource locationDataSource;
     private final LoginDataSource loginDataSource;
     private final SharedPreferencesUtil sharedPrefs;
+    private final HashUtils hashUtils;
     private Operator operator;
 
     public OperatorRepoImpl(OperatorDataSource operatorDataSource,
                             LocationDataSource locationDataSource,
                             LoginDataSource loginDataSource,
-                            SharedPreferencesUtil sharedPrefs) {
+                            SharedPreferencesUtil sharedPrefs,
+                            HashUtils hashUtils) {
         this.operatorDataSource = operatorDataSource;
         this.locationDataSource = locationDataSource;
         this.loginDataSource = loginDataSource;
         this.sharedPrefs = sharedPrefs;
+        this.hashUtils = hashUtils;
 
     }
 
     @Override
     public Single<Boolean> login(String username, String password) {
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
+            return Single.just(false);
+        }
         this.operator = new Operator(username, password);
-        LoginRequest request = new LoginRequest(username, password);
-        return loginDataSource.login(request)
+        String hashedPassword = hashUtils.sha256(password);
+        return loginDataSource.login(username, hashedPassword)
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
                 .flatMapCompletable(this::handleLoginResponse)
@@ -53,6 +59,9 @@ public class OperatorRepoImpl implements OperatorRepo {
     }
 
     private Completable handleLoginResponse(LoginResponse loginResponse) {
+        if (loginResponse == null) {
+            return Completable.error(new IllegalArgumentException("Login response is null"));
+        }
         if (loginResponse.getRetCode() == 200) {
             operator.setUserId(loginResponse.getUserId());
             sharedPrefs.setOperatorId(loginResponse.getUserId());

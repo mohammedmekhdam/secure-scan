@@ -22,8 +22,8 @@ import egypt.mod.secure_scan.presentation.viewModels.LoginViewModel;
 @AndroidEntryPoint
 public class LoginFragment extends BaseFragment<FragmentLoginBinding> {
     private LoginViewModel viewModel;
-    private String username;
-    private String password;
+    private String username = "";
+    private String password = "";
     private NavDestination destination;
 
     public LoginFragment() {
@@ -38,35 +38,23 @@ public class LoginFragment extends BaseFragment<FragmentLoginBinding> {
 
     private void initViewModel() {
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
-        viewModel.getLoginState().observe(this, loginState -> {
+        viewModel.loginState.observe(this, loginState -> {
             if (loginState instanceof LoginLoadingState) {
-                binding.loginBtn.setVisibility(View.GONE);
-                binding.loginProgressbar.setVisibility(View.VISIBLE);
-
+                showLoadingState();
             } else if (loginState instanceof LoginErrorState) {
-                binding.loginProgressbar.setVisibility(View.GONE);
-                binding.loginBtn.setVisibility(View.VISIBLE);
-                binding.loginErrorTv.setText("* incorrect username or password");
-                binding.loginErrorTv.setVisibility(View.VISIBLE);
-
+                showErrorState();
             } else if (loginState instanceof LoginSuccessState) {
                 navigateToScanScreen();
             }
-
         });
-
     }
-
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.setViewModel(viewModel);
         binding.setLifecycleOwner(this);
-
-
     }
-
 
     @Override
     protected void initViews() {
@@ -75,50 +63,72 @@ public class LoginFragment extends BaseFragment<FragmentLoginBinding> {
         binding.usernameEt.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                validateUsername(s.toString());
+                username = s.toString().trim();
+                clearError();
             }
         });
 
         binding.passwordEt.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                validatePassword(s.toString());
+                password = s.toString();
+                clearError();
             }
         });
 
         binding.loginBtn.setOnClickListener(view -> {
-            viewModel.login(username, password);
+            if (validateInputs()) {
+                viewModel.login(username, password);
+            }
         });
-
-
     }
 
-    private void validateUsername(String username) {
-        this.username = username;
+    private boolean validateInputs() {
+        if (username.isEmpty()) {
+            binding.loginErrorTv.setText("* Username cannot be empty");
+            binding.loginErrorTv.setVisibility(View.VISIBLE);
+            return false;
+        }
+        if (password.isEmpty()) {
+            binding.loginErrorTv.setText("* Password cannot be empty");
+            binding.loginErrorTv.setVisibility(View.VISIBLE);
+            return false;
+        }
+        binding.loginErrorTv.setVisibility(View.GONE);
+        return true;
     }
 
-    private void validatePassword(String password) {
-        this.password = password;
+    private void clearError() {
+        binding.loginErrorTv.setVisibility(View.GONE);
+    }
+
+    private void showLoadingState() {
+        binding.loginBtn.setVisibility(View.GONE);
+        binding.loginProgressbar.setVisibility(View.VISIBLE);
+        binding.loginErrorTv.setVisibility(View.GONE);
+    }
+
+    private void showErrorState() {
+        binding.loginProgressbar.setVisibility(View.GONE);
+        binding.loginBtn.setVisibility(View.VISIBLE);
+        binding.loginErrorTv.setText("* Incorrect username or password");
+        binding.loginErrorTv.setVisibility(View.VISIBLE);
     }
 
     private void navigateToScanScreen() {
@@ -127,7 +137,5 @@ public class LoginFragment extends BaseFragment<FragmentLoginBinding> {
             mNavController.clearBackStack(R.id.FLogin);
             mNavController.navigate(R.id.action_FLogin_to_FSecureScan);
         }
-
     }
-
 }

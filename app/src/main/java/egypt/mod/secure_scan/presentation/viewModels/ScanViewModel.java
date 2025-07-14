@@ -40,8 +40,10 @@ public class ScanViewModel extends ViewModel {
     private final VisitorRepo visitorRepo;
     private final CompositeDisposable disposable = new CompositeDisposable();
     private final MutableLiveData<ScanVerificationState> _scanState = new MutableLiveData<>();
+    public final LiveData<ScanVerificationState> scanState = _scanState;
     private final MutableLiveData<Location> _selectedLocation = new MutableLiveData<>();
     private final MutableLiveData<List<Location>> _locationList = new MutableLiveData<>();
+    public LiveData<List<Location>> locationList = _locationList;
     private final MutableLiveData<Visitor> _visitor = new MutableLiveData<>();
     public LiveData<Visitor> visitor = _visitor;
     private final MutableLiveData<List<Action>> _actions = new MutableLiveData<>();
@@ -58,10 +60,6 @@ public class ScanViewModel extends ViewModel {
         loadDefaultLocation();
     }
 
-    public LiveData<ScanVerificationState> getScanState() {
-        return _scanState;
-    }
-
     public LiveData<Location> getSelectedLocation() {
         return _selectedLocation;
     }
@@ -70,15 +68,11 @@ public class ScanViewModel extends ViewModel {
         _selectedLocation.postValue(selectedLocation);
     }
 
-    public LiveData<List<Location>> getLocationList() {
-        return _locationList;
-    }
-
     @SuppressLint("CheckResult")
     public void validateQrCodeResult(String result) {
         _scanState.postValue(new ScanVerificationLoadingState());
         if (result == null || result.trim().isEmpty()) {
-            _scanState.postValue(new ScanVerificationErrorState("Empty Qr result"));
+            _scanState.postValue(new ScanVerificationErrorState("QR code is empty. Please try again."));
         } else {
             visitorRepo.fetchVisitorData(result)
                     .observeOn(AndroidSchedulers.mainThread())
@@ -89,52 +83,67 @@ public class ScanViewModel extends ViewModel {
                             prefs.setVisitorData(visitor);
                             _scanState.postValue(new ScanVerificationSuccessState());
                         } else {
-                            _scanState.postValue(new ScanVerificationErrorState("Verification error"));
+                            _scanState.postValue(new ScanVerificationErrorState("Visitor verification failed."));
                         }
                     }, throwable -> {
-                        _visitor.setValue(null);
+                        Log.e("ScanViewModel", "Error verifying visitor", throwable);
+                        _visitor.postValue(null);
                         prefs.setVisitorData(null);
-                        _scanState.postValue(new ScanVerificationErrorState("Verification error"));
+                        _scanState.postValue(new ScanVerificationErrorState("Visitor verification failed. Please check your connection."));
                     });
         }
     }
 
-    @SuppressLint("CheckResult")
     public void loadLocations() {
-        locationRepo.getLocations()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(_locationList::setValue, throwable -> {
-                    // ToDO handle load location error
-                });
+        disposable.add(
+                locationRepo.getLocations()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(_locationList::postValue, throwable -> {
+                            Log.e("ScanViewModel", "Error loading locations", throwable);
+                            _locationList.postValue(null);
+                        })
+        );
     }
 
-    public void updateDefaultLocation(long locationId) {
-        locationRepo.updateDefaultLocation(locationId)
-                .subscribeOn(Schedulers.io())
-                .observeOn(Schedulers.io())
-                .doOnComplete(() -> {
-                    loadDefaultLocation();
-                    prefs.setDefaultLocation(locationId);
-                })
-                .subscribe();
-    }
-
-    @SuppressLint("CheckResult")
-    public void loadDefaultLocation() {
-        locationRepo.getDefaultLocation()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(location -> {
-                            loadLocationAction(location.getLocationId());
+    public void updateDefaultLocation(Location location) {
+        if (location == null) {
+            Log.e("ScanViewModel", "updateDefaultLocation: location is null");
+            return;
+        }
+        disposable.add(
+                locationRepo.updateDefaultLocation(location.getLocationId())
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .doOnComplete(() -> {
+                            Log.i("ScanViewModel", "Updated default location to " + location.getLocationName());
+                            loadDefaultLocation();
                             _selectedLocation.postValue(location);
+                            prefs.setDefaultLocation(location.getLocationId());
+                        })
+                        .doOnError(throwable -> Log.e("ScanViewModel", "Error updating default location", throwable))
+                        .subscribe()
+        );
+    }
+
+    public void loadDefaultLocation() {
+        disposable.add(
+                locationRepo.getDefaultLocation()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(location -> {
+                            if (location != null) {
+                                Log.i("ScanViewModel", "Default location is " + location.getLocationName());
+                                loadLocationAction(location.getLocationId());
+                                _selectedLocation.postValue(location);
+                            } else {
+                                setSelectedLocation(null);
+                            }
                         }, throwable -> {
-                            // Handle error (e.g. database issue)
                             setSelectedLocation(null);
                             Log.e("ScanViewModel", "Error loading default location", throwable);
-                        },
-                        () -> setSelectedLocation(null)
-                );
+                        })
+        );
     }
 
 
@@ -148,8 +157,8 @@ public class ScanViewModel extends ViewModel {
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
-                                result -> _actions.setValue(result),
-                                throwable -> _actions.setValue(null)
+                                result -> _actions.postValue(result),
+                                throwable -> _actions.postValue(null)
                         ));
     }
 
@@ -177,7 +186,7 @@ public class ScanViewModel extends ViewModel {
         disposable.clear();
     }
 
-    public void clearData(){
+    public void clearData() {
         _visitor.postValue(null);
         _scanState.postValue(null);
         _updateState.postValue(null);

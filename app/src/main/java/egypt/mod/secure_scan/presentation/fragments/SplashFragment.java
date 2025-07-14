@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,21 +41,28 @@ public class SplashFragment extends BaseFragment<FragmentSplashBinding> {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        ImageView loge  = binding.backgroundView;
+        Animation animation = android.view.animation.AnimationUtils.loadAnimation(requireContext(), R.anim.background_anim);
+        loge.startAnimation(animation);
 
-        Long operatorId = preferences.getOperatorId();
+        navigateFromSplash();
+    }
 
-        if (operatorId == null || operatorId == 0) {
-            if (destination == null) destination = mNavController.getCurrentDestination();
-            if (destination != null && destination.getId() == R.id.FSplash) {
-                NavDirections action = SplashFragmentDirections.actionFSplashToFLogin();
-                mNavController.navigate(action);
-            }
-        } else {
-            if (destination == null) destination = mNavController.getCurrentDestination();
-            if (destination != null && destination.getId() == R.id.FSplash) {
-                NavDirections action = SplashFragmentDirections.actionFSplashToFScan();
-                mNavController.navigate(action);
-            }
+    private void navigateFromSplash() {
+        long operatorId = preferences.getOperatorId();
+
+        if (destination == null) {
+            destination = mNavController.getCurrentDestination();
         }
+
+        if (destination == null || destination.getId() != R.id.FSplash) {
+            return;
+        }
+
+        NavDirections action = (operatorId == -1)
+                ? SplashFragmentDirections.actionFSplashToFLogin()
+                : SplashFragmentDirections.actionFSplashToFScan();
+
+        mNavController.navigate(action);
     }
 }

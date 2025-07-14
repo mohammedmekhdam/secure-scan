@@ -29,7 +29,7 @@ public class SharedPreferencesUtilImpl implements SharedPreferencesUtil {
     }
 
     public long getOperatorId() {
-        return prefs.getLong(kEY_OPERATOR_ID, 0);
+        return prefs.getLong(kEY_OPERATOR_ID, -1);
     }
 
     public void setDefaultLocation(long locationId) {

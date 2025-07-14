@@ -32,7 +32,6 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
     private ScanViewModel scanViewModel;
     private NavDestination destination;
     private Long actionId, visitorId, locationId, operatorId;
-    private Visitor visitor;
 
     public ProfileFragment() {
         super(R.layout.fragment_profile);
@@ -47,20 +46,35 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        locationId = ProfileFragmentArgs.fromBundle(getArguments()).getLocationId();
-        visitorId = ProfileFragmentArgs.fromBundle(getArguments()).getVisitorId();
-        operatorId = scanViewModel.getOperatorId();
+        initArguments();
+        bindViewModel();
+        setupSpinner();
+        observeActions();
+        observeLocation();
+        observeUpdateState();
+        setupBackPressedHandler();
+    }
 
+    private void initArguments() {
+        Bundle args = getArguments();
+        if (args != null) {
+            locationId = ProfileFragmentArgs.fromBundle(args).getLocationId();
+            visitorId = ProfileFragmentArgs.fromBundle(args).getVisitorId();
+        }
+        operatorId = scanViewModel.getOperatorId();
+    }
+
+    private void bindViewModel() {
         scanViewModel.visitor.observe(getViewLifecycleOwner(), visitor -> {
             if (visitor != null) {
                 binding.setVisitor(visitor);
             }
         });
-
         binding.setViewModel(scanViewModel);
-        binding.setLifecycleOwner(this);
-        setupSpinner();
+        binding.setLifecycleOwner(getViewLifecycleOwner());
+    }
 
+    private void observeActions() {
         scanViewModel.actions.observe(getViewLifecycleOwner(), actions -> {
             if (actions != null) {
                 List<String> names = new ArrayList<>();
@@ -74,10 +88,16 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
                 );
                 adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                 binding.actionsSpinner.setAdapter(adapter);
-
             }
         });
+    }
 
+    private void observeLocation() {
+        scanViewModel.getSelectedLocation().observe(getViewLifecycleOwner(), location ->
+                binding.setLocation(location));
+    }
+
+    private void observeUpdateState() {
         scanViewModel.updateState.observe(getViewLifecycleOwner(), updateState -> {
             if (updateState instanceof UpdateLoadingState) {
                 binding.vistorScreenUpdateBtn.setVisibility(View.GONE);
@@ -85,28 +105,34 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
             } else if (updateState instanceof UpdateErrorState) {
                 binding.updateProgressbar.setVisibility(View.GONE);
                 binding.vistorScreenUpdateBtn.setVisibility(View.VISIBLE);
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Error")
-                        .setMessage("Error during update")
-                        .setPositiveButton("OK", null)
-                        .setCancelable(true)
-                        .show();
+                showAlertDialog("Error", "Error during update", true, null);
             } else if (updateState instanceof UpdateSuccessState) {
                 binding.updateProgressbar.setVisibility(View.GONE);
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Success")
-                        .setMessage("Updated successfully")
-                        .setCancelable(false)
-                        .setPositiveButton("OK", (dialog, which) -> {
-                            dialog.dismiss();
-                            scanViewModel.clearData();
-                            navigateToScanScreen();
-                        })
-                        .show();
+                showAlertDialog("Success", "Updated successfully", false, (dialog, which) -> {
+                    dialog.dismiss();
+                    scanViewModel.clearData();
+                    navigateToScanScreen();
+                });
             }
         });
+    }
 
-        requireActivity().getOnBackPressedDispatcher().addCallback(requireActivity(), new OnBackPressedCallback(true) {
+    private void showAlertDialog(String title, String message, boolean cancelable, AlertDialog.OnClickListener positiveListener) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setCancelable(cancelable);
+
+        if (positiveListener != null) {
+            builder.setPositiveButton("OK", positiveListener);
+        } else {
+            builder.setPositiveButton("OK", null);
+        }
+        builder.show();
+    }
+
+    private void setupBackPressedHandler() {
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 new AlertDialog.Builder(requireContext())
@@ -118,31 +144,24 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
                             dialog.dismiss();
                             scanViewModel.clearData();
                             mNavController.popBackStack();
-                            onDestroy();
                         })
                         .show();
             }
         });
-
-
     }
 
     @Override
     protected void initViews() {
         super.initViews();
-
-
         binding.vistorScreenUpdateBtn.setOnClickListener(v -> {
             if (visitorId != null && locationId != null && actionId != null && operatorId != null) {
                 scanViewModel.updateVisitorData(visitorId, locationId, actionId, operatorId);
             }
         });
-
     }
 
     private void setupSpinner() {
         binding.actionsSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 List<Action> actions = scanViewModel.actions.getValue();
@@ -154,11 +173,12 @@ public class ProfileFragment extends BaseFragment<FragmentProfileBinding> {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
                 List<Action> actions = scanViewModel.actions.getValue();
-                actionId = actions.get(0).getActionId();
+                if (actions != null && !actions.isEmpty()) {
+                    actionId = actions.get(0).getActionId();
+                }
             }
         });
     }
-
 
     private void navigateToScanScreen() {
         if (destination == null) destination = mNavController.getCurrentDestination();
