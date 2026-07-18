@@ -7,18 +7,10 @@ apply plugin: 'dagger.hilt.android.plugin'
 apply plugin: 'androidx.navigation.safeargs'
 
 android {
-    namespace 'egypt.mod.secure_scan'
-    signingConfigs {
-        debug{
-            storeFile file(rootProject.projectDir.absolutePath + '/rndnew.jks')
-            storePassword 'RnD@2020'
-            keyAlias 'rnd'
-            keyPassword 'RnD@2020'
-        }
-    }
+    namespace 'com.rnd.secure_scan'
 
     defaultConfig {
-        applicationId "egypt.mod.secure_scan"
+        applicationId "com.rnd.secure_scan"
         minSdk 26
         targetSdk 34
         versionCode 1

@@ -5,8 +5,7 @@ buildscript {
         google()
         mavenCentral()
         maven { url 'https://download.01.org/crosswalk/releases/crosswalk/android/maven2' }
-//        maven { url '/var/jenkins_home/workspace/mms_client_pipeline/repos'}
-        maven {url 'C:\\Users\\RND\\Desktop\\Tawasol 2024\\mms_client\\repos'}
+
         jcenter()
         flatDir {
             dirs 'libs'

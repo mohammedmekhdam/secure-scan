@@ -6,7 +6,7 @@
 
         <variable
             name="viewModel"
-            type="egypt.mod.secure_scan.presentation.viewModels.ScanViewModel" />
+            type="com.rnd.secure_scan.presentation.viewModels.ScanViewModel" />
     </data>
 
     <LinearLayout

@@ -6,15 +6,15 @@
 
         <variable
             name="visitor"
-            type="egypt.mod.secure_scan.domain.model.Visitor" />
+            type="com.rnd.secure_scan.domain.model.Visitor" />
 
         <variable
             name="location"
-            type="egypt.mod.secure_scan.data.datasource.local.db.entity.Location" />
+            type="com.rnd.secure_scan.data.datasource.local.db.entity.Location" />
 
         <variable
             name="ViewModel"
-            type="egypt.mod.secure_scan.presentation.viewModels.ScanViewModel" />
+            type="com.rnd.secure_scan.presentation.viewModels.ScanViewModel" />
     </data>
 
     <LinearLayout
@@ -274,14 +274,14 @@
 
     <!--        <variable-->
     <!--            name="visitor"-->
-    <!--            type="egypt.mod.secure_scan.domain.model.Visitor" />-->
+    <!--            type="com.rnd.secure_scan.domain.model.Visitor" />-->
     <!--        <variable-->
     <!--            name="location"-->
-    <!--            type="egypt.mod.secure_scan.data.datasource.local.db.entity.Location" />-->
+    <!--            type="com.rnd.secure_scan.data.datasource.local.db.entity.Location" />-->
 
     <!--        <variable-->
     <!--            name="ViewModel"-->
-    <!--            type="egypt.mod.secure_scan.presentation.viewModels.ScanViewModel" />-->
+    <!--            type="com.rnd.secure_scan.presentation.viewModels.ScanViewModel" />-->
     <!--    </data>-->
 
     <!--    <LinearLayout-->
